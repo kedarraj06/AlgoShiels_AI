@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+scikit-learn
+joblib
+numpy
+chromadb
+sentence-transformers
+python-dotenv
+huggingface-hub
+llama-cpp-python
