@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 const UploadCard = ({ 
   file, 
   contractHash, 
+  email,
   dragActive, 
   loading, 
   error, 
@@ -10,6 +11,7 @@ const UploadCard = ({
   handleDrop, 
   handleChange, 
   handleHashChange,
+  handleEmailChange,
   handleAnalyzeRisk,
   handleGetSuggestions,
   handleStartMonitoring,
@@ -38,6 +40,10 @@ const UploadCard = ({
   const onMonitorClick = () => {
     if (!contractHash.trim()) {
       setValidationError('Please enter a contract address or hash.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setValidationError('Please enter a valid email address.');
       return;
     }
     setValidationError('');
@@ -124,12 +130,37 @@ const UploadCard = ({
         </div>
         
         <div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', textAlign: 'left' }}>
-          <label className="input-label" style={{ color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Enter Contract Address / Hash</label>
+          <label className="input-label" style={{ color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Contract Address / Hash</label>
           <input 
             type="text" 
             placeholder="e.g., ABC123DEF456..." 
             value={contractHash}
             onChange={(e) => { setValidationError(''); handleHashChange(e); }}
+            className="modern-input"
+            style={{
+              padding: '1rem',
+              borderRadius: '12px',
+              background: 'rgba(0, 0, 0, 0.2)',
+              border: '1px solid var(--glass-border)',
+              color: '#fff',
+              fontSize: '1rem',
+              width: '100%',
+              boxSizing: 'border-box',
+              transition: 'all 0.2s ease',
+              outline: 'none'
+            }}
+            onFocus={(e) => e.target.style.borderColor = '#8b5cf6'}
+            onBlur={(e) => e.target.style.borderColor = 'var(--glass-border)'}
+          />
+        </div>
+
+        <div className="input-group" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', textAlign: 'left', marginTop: '1rem' }}>
+          <label className="input-label" style={{ color: '#cbd5e1', fontSize: '0.9rem', fontWeight: '500' }}>Alert Email Address</label>
+          <input 
+            type="email" 
+            placeholder="your@email.com" 
+            value={email}
+            onChange={(e) => { setValidationError(''); handleEmailChange(e); }}
             className="modern-input"
             style={{
               padding: '1rem',

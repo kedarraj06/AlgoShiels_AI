@@ -1,8 +1,8 @@
 # AlgoShield AI 🛡️
 
-AlgoShield AI is a comprehensive, machine-learning-powered security analysis platform tailored specifically for Algorand TEAL smart contracts. 
+AlgoShield AI is a comprehensive, machine-learning-powered security analysis and real-time monitoring platform tailored specifically for Algorand TEAL smart contracts. 
 
-It provides developers with real-time risk classification, static code analysis, and actionable remediation suggestions to secure decentralized applications.
+It provides developers with static risk classification, actionable remediation suggestions, and continuous live transaction monitoring to secure decentralized applications.
 
 ---
 
@@ -10,30 +10,37 @@ It provides developers with real-time risk classification, static code analysis,
 
 1. **Risk Analysis (Prediction)**
    - Upload your `.teal` smart contract to evaluate its security posture.
-   - Extracts key features from the code and runs an ML classifier to immediately flag the contract as **SAFE**, **SUSPICIOUS**, or **RISKY**.
+   - Extracts key features from the code and runs a Random Forest classifier to flag the contract as **SAFE**, **SUSPICIOUS**, or **RISKY**.
 
-2. **Actionable Suggestions**
+2. **Actionable Suggestions (AI-Powered)**
    - Employs a Retrieval-Augmented Generation (RAG) pipeline powered by a Small Language Model (SLM).
-   - Automatically detects vulnerabilities and provides precise, line-by-line fix recommendations and severity ratings.
+   - Automatically detects vulnerabilities and provides precise, line-by-line fix recommendations and security scores.
 
-3. **Continuous Monitoring Dashboard (Preview)**
-   - A dedicated UI tracking deployed contract hashes for real-time network anomaly detection (Backend integration coming soon).
+3. **Smart Contract Monitoring**
+   - Continuously monitors deployed contract addresses on the Algorand blockchain.
+   - Fetches live transactions via the Algorand Indexer API.
+   - Uses the AI model to analyze every incoming transaction for suspicious behavior.
+
+4. **Real-time Email Alerts**
+   - Integrates with Supabase for persistent alert storage.
+   - Automatically dispatches high-priority email notifications when a `RISKY` transaction is detected on a monitored contract.
 
 ---
 
 ## 🛠️ Tech Stack
 
 **Frontend:**
-- React (Vite)
-- Pure CSS (Glassmorphism design)
-- Component-driven Architecture
+- **React (Vite)**
+- **Pure CSS** (Premium Glassmorphism design)
+- **Hoovers & Transitions** for interactive UI experience
 
 **Backend:**
-- Python (FastAPI)
-- Uvicorn
-- Scikit-Learn (Predictive ML)
-- Llama-cpp (Local SLM Inference)
-- ChromaDB (Knowledge Base Vectorstore)
+- **Python (FastAPI)**
+- **Supabase** (Database & Alert Persistence)
+- **Scikit-Learn** (Predictive ML Model)
+- **Llama-cpp** (Local SLM Inference for Suggestions)
+- **ChromaDB** (Vectorstore Knowledge Base)
+- **SMTP** (Email Alert Service)
 
 ---
 
@@ -41,10 +48,13 @@ It provides developers with real-time risk classification, static code analysis,
 
 ```
 AlgoShield_AI/
-├── backend/            # FastAPI server, ML models, RAG utilities
-├── frontend/           # React single-page application
-├── contracts/          # Sample .teal contracts for testing (Safe/Risky)
-├── scripts/            # Database and environment initialization utilities
+├── backend/            # FastAPI server, ML models, Monitoring Engine
+│   ├── routers/        # API endpoints (analyze, suggest, monitoring)
+│   ├── utils/          # Blockchain, AI Analyzer, Email, Supabase utils
+│   └── models/         # Pre-trained ML classifiers
+├── frontend/           # React single-page application (Vite)
+├── contracts/          # Sample .teal contracts (Safe/Risky) for testing
+├── scripts/            # Database and setup scripts
 ├── README.md           # Project documentation
 └── .gitignore          # Git exclusion rules
 ```
@@ -55,59 +65,57 @@ AlgoShield_AI/
 
 ### Prerequisites
 - Node.js (v18+)
-- Python (3.10+)
+- Python (3.12+)
+- Supabase Account (for monitoring/alerts)
 
 ### 1. Backend Setup
 
-Open a terminal and navigate to the `backend` directory:
+1. Navigate to the `backend` directory:
+   ```bash
+   cd backend
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows use: venv\Scripts\activate
-pip install -r requirements.txt
-```
+2. Configure environment variables:
+   ```bash
+   cp .env.example .env
+   # Open .env and add your SUPABASE_URL, SUPABASE_KEY, and SMTP credentials.
+   ```
 
-*(Optional) Configure environment variables:*
-```bash
-cp .env.example .env
-```
-
-Start the FastAPI server:
-```bash
-uvicorn app:app --port 8000 --reload
-```
-The backend will now be running on `http://127.0.0.1:8000`.
+3. Start the FastAPI server:
+   ```bash
+   uvicorn app:app --port 8000
+   ```
 
 ### 2. Frontend Setup
 
-Open a new terminal and navigate to the `frontend` directory:
+1. Navigate to the `frontend` directory:
+   ```bash
+   cd frontend
+   npm install
+   ```
 
-```bash
-cd frontend
-npm install
-```
-
-Configure the environment:
-```bash
-cp .env.example .env
-```
-
-Start the Vite development server:
-```bash
-npm run dev
-```
-The frontend will now be running (usually on `http://localhost:5173`).
+2. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
 ---
 
-## 🔮 Future Improvements
+## 📡 Demo Flow
 
-- **Global State & Routing:** Implement `react-router-dom` and React Context for a persistent dashboard experience.
-- **Live Monitoring Backend:** Connect the monitoring UI to Algorand indexer WebSockets for real-time transaction scanning.
-- **Enhanced SLM Speed:** Optimize the local Llama-cpp inference or transition to dedicated inference endpoints for faster suggestion generation.
+1. **Static Analysis**: Upload a `.teal` file (e.g., from `/contracts/risky/`) and click **Analyze Risk** to see the AI classification.
+2. **Suggestions**: Click **Get Suggestions** to receive a security score and remediation steps.
+3. **Monitoring**:
+   - Go to the monitoring section.
+   - Enter a deployed contract address and your email.
+   - Click **Start Monitoring**.
+   - The system will now poll the blockchain every 30 seconds.
+   - If a risky transaction is found, an alert is stored in the database and an email is sent to you immediately.
 
 ---
 
 ## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.

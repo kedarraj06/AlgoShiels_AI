@@ -8,6 +8,7 @@ function App() {
   // Input states
   const [file, setFile] = useState(null);
   const [contractHash, setContractHash] = useState('');
+  const [email, setEmail] = useState('');
   
   // UI states
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,11 @@ function App() {
 
   const handleHashChange = (e) => {
     setContractHash(e.target.value);
+    if (error) setError(null);
+  };
+
+  const handleEmailChange = (e) => {
+    setEmail(e.target.value);
     if (error) setError(null);
   };
 
@@ -164,20 +170,48 @@ function App() {
     }
   };
 
-  const handleStartMonitoring = () => {
-    if (!contractHash) return;
+  const handleStartMonitoring = async () => {
+    if (!contractHash || !email) return;
     setLoading(true);
     setError(null);
     setActiveView('monitoring');
 
-    // Mock an API call delay
-    setTimeout(() => {
-      setMonitoringStatus({
-        isMonitoring: true,
-        hash: contractHash
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+      const response = await fetch(`${apiUrl}/monitor/start`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          contract_address: contractHash,
+          email: email
+        }),
       });
-      setLoading(false);
-    }, 800);
+
+      if (!response.ok) {
+        let errorMsg = 'Failed to start monitoring. Please try again.';
+        try {
+          const errData = await response.json();
+          errorMsg = errData.detail || errorMsg;
+        } catch (e) {}
+        throw new Error(errorMsg);
+      }
+
+      const data = await response.json();
+      setTimeout(() => {
+        setMonitoringStatus({
+          isMonitoring: true,
+          hash: contractHash
+        });
+        setLoading(false);
+      }, 600);
+    } catch (err) {
+      setTimeout(() => {
+        setError(err.message);
+        setLoading(false);
+      }, 600);
+    }
   };
 
   const formatFeatureName = (name) => {
@@ -202,6 +236,7 @@ function App() {
         <UploadCard 
           file={file}
           contractHash={contractHash}
+          email={email}
           dragActive={dragActive}
           loading={loading}
           error={error}
@@ -209,6 +244,7 @@ function App() {
           handleDrop={handleDrop}
           handleChange={handleChange}
           handleHashChange={handleHashChange}
+          handleEmailChange={handleEmailChange}
           handleAnalyzeRisk={handleAnalyzeRisk}
           handleGetSuggestions={handleGetSuggestions}
           handleStartMonitoring={handleStartMonitoring}

@@ -1,12 +1,48 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+import asyncio
+import logging
 from utils.feature_extractor import extract_features_from_teal
 from utils.feature_engineer import engineer_features
 from models.inference import predict
 from models.predictor import Predictor
 from models.suggester import generate_suggestions
+from routers.monitoring import router as monitoring_router
+from utils.background_tasks import monitoring_loop
 
-app = FastAPI(title="AlgoShieldAI Backend", description="Machine learning based security analysis for TEAL smart contracts")
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s"
+)
+logger = logging.getLogger(__name__)
+
+_monitoring_task = None
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start background monitoring loop on startup, cancel it on shutdown."""
+    global _monitoring_task
+    logger.info("[Startup] Starting background monitoring loop...")
+    _monitoring_task = asyncio.create_task(monitoring_loop())
+    yield
+    # Shutdown
+    logger.info("[Shutdown] Stopping background monitoring loop...")
+    if _monitoring_task and not _monitoring_task.done():
+        _monitoring_task.cancel()
+        try:
+            await _monitoring_task
+        except asyncio.CancelledError:
+            pass
+    logger.info("[Shutdown] Monitoring loop stopped.")
+
+app = FastAPI(
+    title="AlgoShieldAI Backend",
+    description="Machine learning based security analysis for TEAL smart contracts",
+    lifespan=lifespan
+)
+
+app.include_router(monitoring_router)
 
 # Add CORS Support
 app.add_middleware(
@@ -86,4 +122,4 @@ async def suggest_smart_contract(file: UploadFile = File(...)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=False)
